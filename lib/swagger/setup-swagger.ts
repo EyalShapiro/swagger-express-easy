@@ -123,3 +123,5 @@ export async function setupSwagger(
   await manager.setup();
   return app;
 }
+
+export const swaggerEasy = setupSwagger;

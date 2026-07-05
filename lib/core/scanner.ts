@@ -14,7 +14,10 @@ import { joinPaths, toString } from '../utils/path';
 export function scanRoutes(appOrRouter: Express | Router | Record<string, unknown>): ParsedRoute[] {
   const routes: ParsedRoute[] = [];
   const stack =
-    (appOrRouter as Express)?._router?.stack || (appOrRouter as Express | Router)?.stack || [];
+    (appOrRouter as Express)?._router?.stack ||
+    (appOrRouter as Express)?.router?.stack ||
+    (appOrRouter as Express | Router)?.stack ||
+    [];
 
   for (const layer of stack) {
     if (layer.route) {

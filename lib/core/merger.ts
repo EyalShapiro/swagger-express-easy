@@ -1,10 +1,12 @@
 import type { Express } from 'express';
 import type { SwaggerDocument, SwaggerParameter, SwaggerSecurityScheme } from '../types/swagger';
+import type { ResolvedSwaggerConfig } from '../types/internal';
 import { scanRoutes } from './scanner';
 import { parseRoutes, autoDetectPathParameters } from './parser';
 import { SwaggerRouteStore } from '../swagger/routeStore';
 import type { SwaggerRouteDefinition } from '../swagger/routeStore/type';
 import { getCleanBasePath, normalizePath } from '../utils/path';
+import { getRegisteredSchemas } from '../swagger/schemas';
 
 /**
  * Scans the live Express application and merges its parsed routes into the Swagger document.
@@ -206,5 +208,144 @@ export function injectSecuritySchemes(
       ...(doc.components?.securitySchemes || {}),
       ...security,
     };
+  }
+}
+
+/**
+ * Injects registered schemas from the SchemaRegistry into doc.components.schemas.
+ */
+export function injectSchemas(doc: SwaggerDocument) {
+  const schemas = getRegisteredSchemas();
+  if (Object.keys(schemas).length > 0) {
+    doc.components = doc.components || {};
+    doc.components.schemas = {
+      ...(doc.components.schemas || {}),
+      ...schemas,
+    };
+  }
+}
+
+/**
+ * Resolves relative route paths that were statically scanned by swagger-autogen (e.g. `/{id}`)
+ * by suffix-matching them against live Express routes (e.g. `/users/{id}`).
+ * Merges the static route metadata (tags, descriptions, parameters, responses) into the live route and cleans up the relative ones.
+ */
+export function cleanAndMergeGhostPaths(
+  doc: SwaggerDocument,
+  app: Express,
+  config: ResolvedSwaggerConfig,
+) {
+  if (!doc.paths) return;
+
+  const caseSensitive = config?.caseSensitive ?? false;
+  const rawRoutes = scanRoutes(app);
+  const parsed = parseRoutes(rawRoutes, caseSensitive);
+  const livePaths = new Set<string>(Object.keys(parsed.paths));
+
+  const customRoutes = SwaggerRouteStore.getRouteList();
+  for (const route of customRoutes) {
+    const rawPath = caseSensitive ? route?.path : route?.path?.toLowerCase();
+    const normalizedPath = getCleanBasePath(normalizePath(rawPath)) || '/';
+    livePaths.add(normalizedPath);
+  }
+
+  const docPaths = Object.keys(doc.paths);
+  const getSegments = (p: string) => p.split('/').filter(Boolean);
+
+  for (const p of docPaths) {
+    if (livePaths.has(p)) {
+      continue;
+    }
+
+    const pSegments = getSegments(p);
+    if (pSegments.length === 0) {
+      delete doc.paths[p];
+      continue;
+    }
+
+    const candidates: string[] = [];
+    for (const lp of livePaths) {
+      const lpSegments = getSegments(lp);
+      if (lpSegments.length >= pSegments.length) {
+        const suffix = lpSegments.slice(lpSegments.length - pSegments.length);
+        const isSuffix = suffix.every((seg, idx) => seg === pSegments[idx]);
+        if (isSuffix) {
+          candidates.push(lp);
+        }
+      }
+    }
+
+    if (candidates.length > 0) {
+      let bestCandidate = candidates[0];
+
+      if (candidates.length > 1) {
+        const ghostOperations = doc.paths[p] as Record<string, any>;
+        const tags: string[] = [];
+        for (const op of Object.values(ghostOperations)) {
+          if (op && Array.isArray(op.tags)) {
+            tags.push(...op.tags);
+          }
+        }
+
+        const tagMatchedCandidates = candidates.filter((lp) => {
+          const lpSegmentsLower = getSegments(lp).map((s) => s.toLowerCase());
+          return tags.some((tag) => lpSegmentsLower.includes(tag.toLowerCase()));
+        });
+
+        const selectionPool = tagMatchedCandidates.length > 0 ? tagMatchedCandidates : candidates;
+
+        selectionPool.sort((a, b) => {
+          const remA = getSegments(a).length - pSegments.length;
+          const remB = getSegments(b).length - pSegments.length;
+          return remA - remB;
+        });
+
+        bestCandidate = selectionPool[0];
+      }
+
+      doc.paths[bestCandidate] = doc.paths[bestCandidate] || {};
+      const dest = doc.paths[bestCandidate] as Record<string, any>;
+      const src = doc.paths[p] as Record<string, any>;
+
+      for (const [method, srcOp] of Object.entries(src)) {
+        if (!dest[method]) {
+          dest[method] = srcOp;
+        } else {
+          const destOp = dest[method] as Record<string, any>;
+          destOp.summary = destOp.summary || srcOp.summary;
+          destOp.description = destOp.description || srcOp.description;
+          if (srcOp.deprecated !== undefined) {
+            destOp.deprecated = srcOp.deprecated;
+          }
+          destOp.security = destOp.security || srcOp.security;
+
+          if (srcOp.tags) {
+            destOp.tags = Array.from(new Set([...(destOp.tags || []), ...srcOp.tags]));
+          }
+
+          if (srcOp.parameters) {
+            destOp.parameters = destOp.parameters || [];
+            for (const pParam of srcOp.parameters) {
+              const exists = destOp.parameters.some(
+                (dp: any) => dp.name === pParam.name && dp.in === pParam.in,
+              );
+              if (!exists) {
+                destOp.parameters.push(pParam);
+              }
+            }
+          }
+
+          if (srcOp.requestBody) {
+            destOp.requestBody = destOp.requestBody || srcOp.requestBody;
+          }
+
+          if (srcOp.responses) {
+            destOp.responses = { ...srcOp.responses, ...destOp.responses };
+          }
+        }
+      }
+    }
+
+    delete doc.paths[p];
   }
 }

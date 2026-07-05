@@ -30,13 +30,13 @@ describe('Advanced Swagger Features', () => {
     interface MyBody {
       username: string;
     }
-    const handler = (req: Request<any, any, MyBody>, res: Response) =>
+    const handler = (req: Request<never, unknown, MyBody>, res: Response) =>
       res.json({ user: req.body.username });
 
     // In current version, the generic signature is <T, Params, ResBody, ReqQuery, Locals>
     // To pass Body explicitly, we'd need to cast or update signature.
     // But let's test if it at least registers.
-    withSwagger({ method: 'get', path: '/api/explicit' }, handler as any);
+    withSwagger({ method: 'get', path: '/api/explicit' }, handler);
 
     const routes = SwaggerRouteStore.getRouteList();
     expect(routes[0].path).toBe('/api/explicit');
@@ -49,12 +49,8 @@ describe('Advanced Swagger Features', () => {
       {
         method: 'get',
         path: '/api/user/:id',
-        params: {
-          id: 'The user ID',
-        },
-        query: {
-          role: { type: 'string', required: false, description: 'Role filter' },
-        },
+        params: { id: 'The user ID' },
+        query: { role: { type: 'string', required: false, description: 'Role filter' } },
       },
       handler,
     );

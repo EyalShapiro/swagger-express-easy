@@ -7,7 +7,13 @@ import type { SwaggerDocument } from '../types/swagger';
 import { readJsonFile, writeJsonFile } from '../utils/fs-helper';
 import { printSummary } from '../utils/logger';
 import { resolveEndpoints } from './endpoints';
-import { mergeDynamicRoutes, mergeManualRoutes, injectSecuritySchemes } from './merger';
+import {
+  mergeDynamicRoutes,
+  mergeManualRoutes,
+  injectSecuritySchemes,
+  injectSchemas,
+  cleanAndMergeGhostPaths,
+} from './merger';
 
 const DEFAULT_SWAGGER_ROUTE_FILES = [
   './src/app.ts',
@@ -60,9 +66,8 @@ async function runSwaggerAutogen(
   }
 
   const doc: SwaggerDocument = readJsonFile<SwaggerDocument>(fullPath) ?? {};
-  if (!doc.openapi) {
-    doc.openapi = '3.0.0';
-  }
+  if (!doc?.openapi) doc.openapi = '3.0.0';
+
   return doc;
 }
 
@@ -90,6 +95,10 @@ export async function generateDocument(
   mergeDynamicRoutes(doc, app, config?.caseSensitive ?? false);
 
   mergeManualRoutes(doc, config?.caseSensitive ?? false);
+
+  cleanAndMergeGhostPaths(doc, app, config);
+
+  injectSchemas(doc);
 
   injectSecuritySchemes(doc, config?.security);
 

@@ -1,14 +1,14 @@
 import { defineEntityFromExample } from 'swagger-express-easy';
 
 // 1. Simple Flat Object
-export const FileInfo = defineEntityFromExample('FileInfo', {
+defineEntityFromExample('FileInfo', {
   name: 'index.ts',
-  size: 1240,
+  size: 2000,
   extension: '.ts',
 });
 
 // 2. Complex Object with Dates and Booleans
-export const FileDetails = defineEntityFromExample('FileDetails', {
+defineEntityFromExample('FileDetails', {
   name: 'package.json',
   size: 1024,
   extension: '.json',
@@ -18,31 +18,21 @@ export const FileDetails = defineEntityFromExample('FileDetails', {
 });
 
 // 3. Object with numbers
-export const DirectoryStats = defineEntityFromExample('DirectoryStats', {
+defineEntityFromExample('DirectoryStats', {
   totalFiles: 52,
   totalDirectories: 8,
   totalSize: 124000,
 });
 
 // 4. Highly Nested Object with Arrays
-export const ProjectStructure = defineEntityFromExample('ProjectStructure', {
+defineEntityFromExample('ProjectStructure', {
   projectName: 'MyAwesomeAPI',
   version: '1.0.0',
   isPrivate: true,
   rootDirectory: {
     path: '/',
-    stats: {
-      totalFiles: 52,
-      totalDirectories: 8,
-      totalSize: 124000,
-    },
-    files: [
-      {
-        name: 'package.json',
-        size: 1024,
-        extension: '.json',
-      },
-    ],
+    stats: { totalFiles: 52, totalDirectories: 8, totalSize: 124000 },
+    files: [{ name: 'package.json', size: 1024, extension: '.json' }],
     metadata: {
       owner: 'Admin',
       lastScan: '2024-03-24T10:00:00Z',

@@ -105,5 +105,8 @@ router.get('/api/project', (req, res) => {
     },
   });
 });
+router.get('/api/project/:id', (req, res) => {
+  res.status(200).json({ time: new Date().toISOString(), parmas: req.params.id });
+});
 
 export default router;

@@ -1,4 +1,4 @@
-import { SwaggerManager, setupSwagger } from './swagger/setup-swagger';
+import { SwaggerManager, setupSwagger, swaggerEasy } from './swagger/setup-swagger';
 import { customSwaggerMiddleware } from './swagger/middleware';
 import { defineSchema, defineEntity, defineEntityFromExample, schemaRef } from './swagger/schemas';
 import { withSwagger, SwaggerRoute } from './swagger/decorators';
@@ -17,7 +17,7 @@ import { createSwaggerRoute } from './swagger/routeStore';
  *   basePath: 'api/v1'
  * });
  */
-export { setupSwagger };
+export { setupSwagger, swaggerEasy };
 
 /**
  * Custom middleware to serve Swagger UI without requiring a specific route structure.
@@ -36,6 +36,7 @@ export const SwaggerExpressEasy = {
   SwaggerAuto: SwaggerManager,
   Swagger: SwaggerManager,
   setupSwagger,
+  swaggerEasy,
   customSwaggerMiddleware,
   defineSchema,
   defineEntity,

@@ -51,7 +51,7 @@ describe('Schema Helpers (Entity by Type)', () => {
       optional: null,
     };
 
-    defineEntityFromExample('Complex', complexObj as any);
+    defineEntityFromExample('Complex', complexObj);
 
     const schemas = SchemaManager.getInstance().getSchemas();
     expect(schemas.Complex.properties.metadata.type).toBe('object');

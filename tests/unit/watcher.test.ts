@@ -8,15 +8,11 @@ describe('FileWatcher', () => {
   const testDir = path.join(__dirname, 'test-watch-dir');
 
   beforeAll(() => {
-    if (!fs.existsSync(testDir)) {
-      fs.mkdirSync(testDir);
-    }
+    if (!fs.existsSync(testDir)) fs.mkdirSync(testDir);
   });
 
   afterAll(() => {
-    if (fs.existsSync(testDir)) {
-      fs.rmSync(testDir, { recursive: true, force: true });
-    }
+    if (fs.existsSync(testDir)) fs.rmSync(testDir, { recursive: true, force: true });
   });
 
   let mockWatch: jest.SpyInstance;
@@ -35,10 +31,7 @@ describe('FileWatcher', () => {
       if (listener) {
         watchListener = listener as any;
       }
-      return {
-        on: jest.fn(),
-        close: jest.fn(),
-      } as any;
+      return { on: jest.fn(), close: jest.fn() };
     }) as any);
   });
 
