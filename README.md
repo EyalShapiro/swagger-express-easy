@@ -30,9 +30,23 @@ npm install swagger-express-easy
 
 ---
 
+## 📖 Detailed Documentation
+
+We provide a comprehensive guide for all features in the [docs/](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs) directory:
+
+- 🚦 [Getting Started](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs/getting-started.md) — Learn how to install and setup using `SwaggerAuto` or `setupSwagger`.
+- 🛣️ [Route Documentation & Annotation](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs/route-documentation.md) — How to document endpoints with `@SwaggerRoute` (classes) or `withSwagger` (handlers, with strong TS body inference).
+- 🔷 [Schema & Entity Definitions](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs/schema-definitions.md) — Define reusable schemas using `defineSchema`, `defineEntity`, and `defineEntityFromExample`.
+- 🛠️ [Advanced Topics](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs/advanced-topics.md) — Isolated multi-app setup, Multer file uploads, and custom middlewares.
+- ⚙️ [Configuration Reference](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs/configuration-options.md) — Reference for all configuration parameters.
+- 🏃 [Examples Guide](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/docs/examples-guide.md) — Descriptions and guides for running each example locally.
+
+---
+
 ## 🏃 Running Examples
 
-The project uses a **monorepo structure** with ready-to-run examples inside the [`example/`](https://github.com/EyalShapiro/swagger-express-easy/tree/main/example) folder.
+The project uses a **monorepo structure** with ready-to-run examples inside the [`example/`](file:///d:/Eyal/Codes/projectsGit/swagger-express-easy/example) folder.
+
 
 | Example                                                                                                  | Description                                            |
 | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
