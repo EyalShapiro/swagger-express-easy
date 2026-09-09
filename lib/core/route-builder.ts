@@ -1,5 +1,5 @@
 import type { ParsedRoute } from '../types/express';
-import type { Express } from 'express';
+import type { SwaggerExpressApp } from '../types/express';
 import { scanRoutes } from './scanner';
 
 /**
@@ -16,11 +16,11 @@ export class RouteBuilder {
   /**
    * Returns all parsed routes for the given `basePath`, scanning only once.
    *
-   * @param {Express} app - The Express application instance.
+   * @param {SwaggerExpressApp} app - The Express application instance.
    * @param {string} basePath - The base path key used for caching.
    * @returns {ParsedRoute[]} Flat list of routes extracted from the app.
    */
-  static getRoutes(app: Express, basePath: string): ParsedRoute[] {
+  static getRoutes(app: SwaggerExpressApp, basePath: string): ParsedRoute[] {
     const cacheKey = basePath ?? '/';
 
     if (routeCache.has(cacheKey)) {

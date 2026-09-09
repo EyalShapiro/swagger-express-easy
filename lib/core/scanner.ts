@@ -1,22 +1,25 @@
-import type { Express, Router } from 'express';
+import type { Router } from 'express';
+import type { SwaggerExpressApp } from '../types/express';
 import type { ParsedRoute, RouteMeta } from '../types/express';
 import { joinPaths, toString } from '../utils/path';
 
 /**
  * Recursively scans an Express app or router to extract all registered routes.
  *
- * @param {Express | Router | Record<string, unknown>} appOrRouter - The Express app or a sub-router.
+ * @param {SwaggerExpressApp | Router | Record<string, unknown>} appOrRouter - The Express app or a sub-router.
  * @returns {ParsedRoute[]} Flat array of every route found (including nested routers).
  * @example
  * const routes = scanRoutes(app);
  * // [{ path: '/users', method: 'get', handler: fn, middlewares: [], meta: {} }, ...]
  */
-export function scanRoutes(appOrRouter: Express | Router | Record<string, unknown>): ParsedRoute[] {
+export function scanRoutes(
+  appOrRouter: SwaggerExpressApp | Router | Record<string, unknown>,
+): ParsedRoute[] {
   const routes: ParsedRoute[] = [];
   const stack =
-    (appOrRouter as Express)?._router?.stack ||
-    (appOrRouter as Express)?.router?.stack ||
-    (appOrRouter as Express | Router)?.stack ||
+    (appOrRouter as SwaggerExpressApp)?._router?.stack ||
+    (appOrRouter as SwaggerExpressApp)?.router?.stack ||
+    (appOrRouter as SwaggerExpressApp | Router)?.stack ||
     [];
 
   for (const layer of stack) {

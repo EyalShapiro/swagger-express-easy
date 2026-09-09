@@ -1,6 +1,6 @@
-import { type Express } from 'express';
 import type { SwaggerUiOptions } from 'swagger-ui-express';
 
+import type { SwaggerExpressApp } from '../types/express';
 import type { SwaggerSetupOptions } from '../types/internal';
 import { generateDocument } from '../core/generator';
 import { buildSwaggerConfig } from './helpers';
@@ -22,16 +22,16 @@ type SwaggerUiContext = {
  * await mgr.setup();
  */
 export class SwaggerManager {
-  private app: Express;
+  private app: SwaggerExpressApp;
   private options: SwaggerSetupOptions;
   private swaggerDocument: SwaggerUiContext['swaggerDocument'];
   private watcher: FileWatcher | null = null;
 
   /**
-   * @param {Express} app - The Express application instance.
+   * @param {SwaggerExpressApp} app - The Express application instance.
    * @param {SwaggerSetupOptions} [options={}] - Configuration options.
    */
-  constructor(app: Express, options: SwaggerSetupOptions = {}) {
+  constructor(app: SwaggerExpressApp, options: SwaggerSetupOptions = {}) {
     this.app = app;
     this.options = { path: '/api-docs', watch: false, ...options };
   }
@@ -78,7 +78,7 @@ export class SwaggerManager {
   }
 
   private mountFallbackHandler(swaggerPath: string) {
-    this.app.use(swaggerPath, (_req, res) => {
+    this.app.use(swaggerPath, (_req: any, res: any) => {
       res.status(500).json({ error: 'Swagger Initialization Failed' });
     });
   }
@@ -109,16 +109,16 @@ export class SwaggerManager {
  * High-level setup function.
  * Creates a `SwaggerManager`, runs `setup()`, and returns the Express app.
  *
- * @param {Express} app - The Express application instance.
+ * @param {SwaggerExpressApp} app - The Express application instance.
  * @param {SwaggerSetupOptions} [options={}] - Configuration options.
- * @returns {Promise<Express>} The same Express app (for chaining).
+ * @returns {Promise<SwaggerExpressApp>} The same Express app (for chaining).
  * @example
  * await setupSwagger(app, { path: '/docs', outputFile: './swagger.json' });
  */
 export async function setupSwagger(
-  app: Express,
+  app: SwaggerExpressApp,
   options: SwaggerSetupOptions = {},
-): Promise<Express> {
+): Promise<SwaggerExpressApp> {
   const manager = new SwaggerManager(app, options);
   await manager.setup();
   return app;

@@ -1,6 +1,6 @@
 import swaggerAutogenFactory from 'swagger-autogen';
 import path from 'path';
-import type { Express } from 'express';
+import type { SwaggerExpressApp } from '../types/express';
 
 import type { ResolvedSwaggerConfig } from '../types/internal';
 import type { SwaggerDocument } from '../types/swagger';
@@ -78,14 +78,14 @@ async function runSwaggerAutogen(
  * 3. Merging manual route definitions from `SwaggerRouteStore`.
  * 4. Injecting security schemes from the resolved config.
  *
- * @param {Express} app - The Express application instance.
+ * @param {SwaggerExpressApp} app - The Express application instance.
  * @param {ResolvedSwaggerConfig} config - Fully resolved Swagger configuration.
  * @returns {Promise<SwaggerDocument>} The generated OpenAPI 3.0 document.
  * @example
  * const doc = await generateDocument(app, buildSwaggerConfig({ outputFile: './swagger.json' }));
  */
 export async function generateDocument(
-  app: Express,
+  app: SwaggerExpressApp,
   config: ResolvedSwaggerConfig,
 ): Promise<SwaggerDocument> {
   const fullPath = path.resolve(process.cwd(), config?.outputFile ?? 'swagger.json');

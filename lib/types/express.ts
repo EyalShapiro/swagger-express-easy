@@ -1,3 +1,11 @@
+import type { Express } from 'express';
+
+/**
+ * A structurally-typed interface for Express application objects.
+ * This prevents version conflicts when the consumer has a different version of `@types/express`.
+ */
+export type SwaggerExpressApp = Express;
+
 /**
  * Metadata attached to a scanned route layer.
  * @property {boolean} [caseSensitive] - Whether this route uses case-sensitive matching.

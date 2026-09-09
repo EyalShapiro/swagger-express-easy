@@ -1,4 +1,4 @@
-import type { Express } from 'express';
+import type { SwaggerExpressApp } from '../types/express';
 import type { SwaggerDocument, SwaggerParameter, SwaggerSecurityScheme } from '../types/swagger';
 import type { ResolvedSwaggerConfig } from '../types/internal';
 import { scanRoutes } from './scanner';
@@ -12,11 +12,15 @@ import { getRegisteredSchemas } from '../swagger/schemas';
  * Scans the live Express application and merges its parsed routes into the Swagger document.
  *
  * @param {SwaggerDocument} doc - The Swagger/OpenAPI document to merge paths into.
- * @param {Express} app - The Express application instance.
+ * @param {SwaggerExpressApp} app - The Express application instance.
  * @param {boolean} caseSensitive - Whether route path matching should be case-sensitive.
  * @returns {void}
  */
-export function mergeDynamicRoutes(doc: SwaggerDocument, app: Express, caseSensitive: boolean) {
+export function mergeDynamicRoutes(
+  doc: SwaggerDocument,
+  app: SwaggerExpressApp,
+  caseSensitive: boolean,
+) {
   const rawRoutes = scanRoutes(app);
   const parsed = parseRoutes(rawRoutes, caseSensitive);
 
@@ -232,7 +236,7 @@ export function injectSchemas(doc: SwaggerDocument) {
  */
 export function cleanAndMergeGhostPaths(
   doc: SwaggerDocument,
-  app: Express,
+  app: SwaggerExpressApp,
   config: ResolvedSwaggerConfig,
 ) {
   if (!doc.paths) return;

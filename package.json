@@ -1,12 +1,15 @@
 {
   "name": "swagger-express-easy",
-  "version": "0.0.2",
+  "version": "0.0.2-fix",
   "description": "Auto-generated Swagger documentation using swagger-autogen",
   "license": "MIT",
   "author": "Eyal Shapiro",
   "repository": {
     "type": "git",
     "url": "https://github.com/EyalShapiro/swagger-express-easy.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   },
   "bugs": {
     "url": "https://github.com/EyalShapiro/swagger-express-easy/issues"

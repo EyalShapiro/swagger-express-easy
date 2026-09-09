@@ -1,9 +1,9 @@
-import express from 'express';
+import express, { type Request, type Response } from 'express';
 import { SwaggerManager } from 'swagger-express-easy';
 
 const app = express();
 
-app.get('/users', (req, res) => res.json([]));
+app.get('/users', (req: Request, res: Response) => res.json([]));
 
 async function start() {
   const swagger = new SwaggerManager(app, {
